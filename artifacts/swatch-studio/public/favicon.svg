@@ -1,3 +1,20 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="darzi-fav-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF685" />
+      <stop offset="50%" stop-color="#FCD32B" />
+      <stop offset="100%" stop-color="#E8A400" />
+    </linearGradient>
+  </defs>
+  <!-- Bright red rounded capsule filling the tab icon cleanly -->
+  <rect x="4" y="10" width="56" height="44" rx="22" fill="#E31E24" stroke="#1A1410" stroke-width="3.5" />
+  <rect x="8.5" y="14.5" width="47" height="35" rx="17.5" fill="none" stroke="#FF7074" stroke-opacity="0.45" stroke-width="1.4" />
+  <!-- Bold retro 3D drop shadow "d" -->
+  <text x="33.5" y="45" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-style="italic" font-size="36" fill="#1A1410" stroke="#1A1410" stroke-width="4" stroke-linejoin="round" style="paint-order:stroke fill">d</text>
+  <!-- Luminous yellow "d" foreground -->
+  <text x="31.5" y="43" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-style="italic" font-size="36" fill="url(#darzi-fav-yellow)" stroke="#1A1410" stroke-width="3.2" stroke-linejoin="round" style="paint-order:stroke fill">d</text>
+  <!-- Top-right yellow sparkle -->
+  <path d="M54 2 L56.2 8.2 L62.5 10.5 L56.2 12.8 L54 19 L51.8 12.8 L45.5 10.5 L51.8 8.2 Z" fill="#FFF57A" stroke="#1A1410" stroke-width="1.6" stroke-linejoin="round" />
+  <!-- Bottom-left yellow sparkle -->
+  <path d="M10 45 L12.2 51.2 L18.5 53.5 L12.2 55.8 L10 62 L7.8 55.8 L1.5 53.5 L7.8 51.2 Z" fill="#FFF57A" stroke="#1A1410" stroke-width="1.6" stroke-linejoin="round" />
 </svg>

@@ -13,7 +13,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { data: stats } = useGetStudioStats();
   return (
     <div className="min-h-[100dvh] flex flex-col">
-      <header className="sticky top-0 z-40">
+      <header className="relative z-40">
         <div className="bg-[#0E0B0A]">
           <div className="max-w-[1680px] mx-auto px-3 sm:px-6 md:px-10 h-20 sm:h-24 flex items-center justify-between gap-2 sm:gap-4">
             <Link href="/" className="flex items-center shrink-0 group" data-testid="link-home" aria-label="darzi home">
