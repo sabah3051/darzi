@@ -1,0 +1,588 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Buttercup Loom textile pairing studio API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: pairings
+    description: Textile pairing search and redraw sessions
+  - name: swatches
+    description: Textile swatch image rendering and saved swatches
+  - name: studio
+    description: Studio summary metrics and inspiration prompts
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /studio/stats:
+    get:
+      operationId: getStudioStats
+      tags: [studio]
+      summary: Get studio overview stats
+      description: Returns totals of pairing sessions, redraws, saved swatches, and inspiration prompts
+      responses:
+        "200":
+          description: Studio stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioStats"
+
+  /pairings:
+    get:
+      operationId: listPairingSessions
+      tags: [pairings]
+      summary: List recent pairing sessions
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+      responses:
+        "200":
+          description: Recent pairing sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PairingSessionSummary"
+
+  /pairings/generate:
+    post:
+      operationId: generatePairingSession
+      tags: [pairings]
+      summary: Generate a new textile pairing session from a user description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairingSearchInput"
+      responses:
+        "201":
+          description: Created pairing session with initial swatch suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairingSessionDetail"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pairings/{sessionId}:
+    get:
+      operationId: getPairingSession
+      tags: [pairings]
+      summary: Get a pairing session with its current swatches
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pairing session detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairingSessionDetail"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePairingSession
+      tags: [pairings]
+      summary: Delete a pairing session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pairings/{sessionId}/redraw:
+    post:
+      operationId: redrawPairingSession
+      tags: [pairings]
+      summary: Redraw a fresh selection of pairing swatches for an existing session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionRedrawInput"
+      responses:
+        "200":
+          description: Updated session with freshly drawn swatches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairingSessionDetail"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pairings/{sessionId}/render-source-image:
+    post:
+      operationId: renderSourceSwatchImage
+      tags: [pairings]
+      summary: Generate the macro textile swatch image for the session source fabric
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session updated with rendered source swatch image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairingSessionDetail"
+        "404":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pairings/{sessionId}/swatches/{swatchId}/redraw:
+    post:
+      operationId: redrawSingleSwatch
+      tags: [swatches]
+      summary: Redraw a single pairing swatch with a fresh alternative
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: swatchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwatchRedrawInput"
+      responses:
+        "200":
+          description: Newly redrawn swatch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextileSwatch"
+        "404":
+          description: Swatch or session not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /swatches/{swatchId}/render-image:
+    post:
+      operationId: renderSwatchImage
+      tags: [swatches]
+      summary: Generate and store the AI fabric swatch photograph for a pairing swatch
+      parameters:
+        - name: swatchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Swatch with generated image URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextileSwatch"
+        "404":
+          description: Swatch not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /swatches/{swatchId}/pin:
+    patch:
+      operationId: togglePinSwatch
+      tags: [swatches]
+      summary: Pin or unpin a swatch to the saved collection
+      parameters:
+        - name: swatchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwatchPinInput"
+      responses:
+        "200":
+          description: Updated swatch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextileSwatch"
+        "404":
+          description: Swatch not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /swatches/saved:
+    get:
+      operationId: listSavedSwatches
+      tags: [swatches]
+      summary: List all pinned/saved textile swatches
+      parameters:
+        - name: relationship
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, complementary, contrasting]
+      responses:
+        "200":
+          description: Saved swatches with source pairing context
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSwatchItem"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    PairingMode:
+      type: string
+      enum: [both, complementary, contrasting]
+
+    SwatchRelationship:
+      type: string
+      enum: [complementary, contrasting]
+
+    ImageStatus:
+      type: string
+      enum: [pending, ready, error]
+
+    PairingSearchInput:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          minLength: 2
+          description: Freeform description of color, pattern, and fabric composition
+        color:
+          type: string
+          description: Optional explicit color input
+        pattern:
+          type: string
+          description: Optional explicit pattern input
+        composition:
+          type: string
+          description: Optional explicit fabric composition input
+        mode:
+          $ref: "#/components/schemas/PairingMode"
+
+    RedrawStyleMode:
+      type: string
+      enum: [new, similar]
+
+    SessionRedrawInput:
+      type: object
+      properties:
+        mode:
+          $ref: "#/components/schemas/PairingMode"
+        keepPinned:
+          type: boolean
+        styleMode:
+          $ref: "#/components/schemas/RedrawStyleMode"
+        targetTexture:
+          type: string
+        targetFabric:
+          type: string
+
+    SwatchRedrawInput:
+      type: object
+      properties:
+        relationship:
+          $ref: "#/components/schemas/SwatchRelationship"
+        styleMode:
+          $ref: "#/components/schemas/RedrawStyleMode"
+        targetTexture:
+          type: string
+        targetFabric:
+          type: string
+
+    SwatchPinInput:
+      type: object
+      required:
+        - pinned
+      properties:
+        pinned:
+          type: boolean
+
+    TextileSwatch:
+      type: object
+      required:
+        - id
+        - sessionId
+        - slotIndex
+        - drawNumber
+        - relationship
+        - title
+        - colorName
+        - colorHex
+        - pattern
+        - composition
+        - weightFinish
+        - pairingNote
+        - imageStatus
+        - pinned
+        - createdAt
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        slotIndex:
+          type: integer
+        drawNumber:
+          type: integer
+        relationship:
+          $ref: "#/components/schemas/SwatchRelationship"
+        title:
+          type: string
+        colorName:
+          type: string
+        colorHex:
+          type: string
+        accentHex:
+          type: ["string", "null"]
+        pattern:
+          type: string
+        composition:
+          type: string
+        weightFinish:
+          type: string
+        pairingNote:
+          type: string
+        imageStatus:
+          $ref: "#/components/schemas/ImageStatus"
+        imageUrl:
+          type: ["string", "null"]
+        pinned:
+          type: boolean
+        createdAt:
+          type: string
+
+    PairingSessionSummary:
+      type: object
+      required:
+        - id
+        - query
+        - mode
+        - drawCount
+        - sourceTitle
+        - sourceColorName
+        - sourceColorHex
+        - sourcePattern
+        - sourceComposition
+        - sourceImageStatus
+        - swatchCount
+        - pinnedCount
+        - createdAt
+      properties:
+        id:
+          type: integer
+        query:
+          type: string
+        mode:
+          $ref: "#/components/schemas/PairingMode"
+        drawCount:
+          type: integer
+        sourceTitle:
+          type: string
+        sourceColorName:
+          type: string
+        sourceColorHex:
+          type: string
+        sourcePattern:
+          type: string
+        sourceComposition:
+          type: string
+        sourceImageStatus:
+          $ref: "#/components/schemas/ImageStatus"
+        sourceImageUrl:
+          type: ["string", "null"]
+        swatchCount:
+          type: integer
+        pinnedCount:
+          type: integer
+        previewColors:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    PairingSessionDetail:
+      type: object
+      required:
+        - id
+        - query
+        - mode
+        - drawCount
+        - sourceTitle
+        - sourceColorName
+        - sourceColorHex
+        - sourcePattern
+        - sourceComposition
+        - sourceImageStatus
+        - swatches
+        - createdAt
+      properties:
+        id:
+          type: integer
+        query:
+          type: string
+        mode:
+          $ref: "#/components/schemas/PairingMode"
+        drawCount:
+          type: integer
+        sourceTitle:
+          type: string
+        sourceColorName:
+          type: string
+        sourceColorHex:
+          type: string
+        sourcePattern:
+          type: string
+        sourceComposition:
+          type: string
+        sourceImageStatus:
+          $ref: "#/components/schemas/ImageStatus"
+        sourceImageUrl:
+          type: ["string", "null"]
+        swatches:
+          type: array
+          items:
+            $ref: "#/components/schemas/TextileSwatch"
+        createdAt:
+          type: string
+
+    SavedSwatchItem:
+      type: object
+      required:
+        - swatch
+        - sessionQuery
+        - sourceTitle
+        - sourceColorHex
+      properties:
+        swatch:
+          $ref: "#/components/schemas/TextileSwatch"
+        sessionQuery:
+          type: string
+        sourceTitle:
+          type: string
+        sourceColorHex:
+          type: string
+
+    StudioStats:
+      type: object
+      required:
+        - totalSessions
+        - totalDraws
+        - savedCount
+        - complementaryCount
+        - contrastingCount
+        - inspirationPrompts
+      properties:
+        totalSessions:
+          type: integer
+        totalDraws:
+          type: integer
+        savedCount:
+          type: integer
+        complementaryCount:
+          type: integer
+        contrastingCount:
+          type: integer
+        inspirationPrompts:
+          type: array
+          items:
+            type: string

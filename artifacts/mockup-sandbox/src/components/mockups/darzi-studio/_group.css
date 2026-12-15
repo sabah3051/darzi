@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=DM+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&family=Shrikhand&display=swap');
+
+.darzi-font-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.darzi-font-sans {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.darzi-font-mono {
+  font-family: 'Spline Sans Mono', monospace;
+}
+
+.darzi-weave-light {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(26, 20, 16, 0.035) 0px,
+      rgba(26, 20, 16, 0.035) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(26, 20, 16, 0.035) 0px,
+      rgba(26, 20, 16, 0.035) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+}

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Buttercup Loom"
+description = "A buttercup-yellow textile pairing search studio where users describe a color, pattern, and fabric composition to discover AI-generated visual swatches of complementary and contrasting textiles, with instant redrawing and saved pairing boards."
+version = "1.0.0"
+id = "artifacts/swatch-studio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19408
+
+[services.development]
+run = "pnpm --filter @workspace/swatch-studio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/swatch-studio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/swatch-studio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19408"
+BASE_PATH = "/"
